@@ -16,10 +16,8 @@
 name: Java CI with Maven
 
 on:
-  pull_request:
-    branches: [ "master" ]
   push:
-    branches: [ "master" ]
+    branches: ["hardci300-*"]
 
 jobs:
   # Compile once on JDK 25 and share artifacts with test jobs
@@ -35,11 +33,11 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-maven-
       - name: Set up Python
-        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.10'
       - name: Set up JDK 25
-        uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: 25
@@ -48,7 +46,7 @@ jobs:
       - name: Ensure a clean state without storm artifacts
         run: rm -rf ~/.m2/repository/org/apache/storm
       - name: Build project (compile + install, skip tests)
-        run: /bin/bash ./dev-tools/gitact/gitact-install.sh `pwd`
+        run: /bin/bash ./dev-tools/gitact/gitact-install.sh "$(pwd)"
       - name: RAT license check
         run: |
           rm -f install.txt storm-shaded-deps/install-shade.txt
@@ -86,11 +84,11 @@ jobs:
           name: storm-build-artifacts
           path: ~/.m2/repository/org/apache/storm/
       - name: Set up Python
-        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.10'
       - name: Set up JDK ${{ matrix.java }}
-        uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: ${{ matrix.java }}
@@ -98,4 +96,4 @@ jobs:
         run: |
           export JDK_VERSION=${{ matrix.java }}
           export USER=github
-          /bin/bash ./dev-tools/gitact/gitact-test.sh `pwd` ${{ matrix.module }};
+          /bin/bash ./dev-tools/gitact/gitact-test.sh "$(pwd)" ${{ matrix.module }};
