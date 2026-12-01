@@ -18,8 +18,10 @@ import io.opentelemetry.api.trace.Span;
 import io.opentelemetry.api.trace.SpanKind;
 import io.opentelemetry.context.Context;
 import io.opentelemetry.sdk.OpenTelemetrySdk;
+import io.opentelemetry.sdk.testing.exporter.InMemorySpanExporter;
 import io.opentelemetry.sdk.trace.SdkTracerProvider;
 import io.opentelemetry.sdk.trace.data.LinkData;
+import io.opentelemetry.sdk.trace.export.SimpleSpanProcessor;
 import io.opentelemetry.sdk.trace.samplers.Sampler;
 import io.opentelemetry.sdk.trace.samplers.SamplingResult;
 import java.util.List;
@@ -49,7 +51,8 @@ public class OpenTelemetryTupleTracerTest {
         OpenTelemetryTupleTracer tracer = preparedTracer();
         try (SimulatedTime ignored = new SimulatedTime();
              MockedStatic<GlobalOpenTelemetry> global = mockStatic(GlobalOpenTelemetry.class);
-             OpenTelemetrySdk sdk = OpenTelemetrySdk.builder().setTracerProvider(SdkTracerProvider.builder().build()).build()) {
+             OpenTelemetrySdk sdk = OpenTelemetrySdk.builder().setTracerProvider(SdkTracerProvider.builder()
+                 .addSpanProcessor(SimpleSpanProcessor.create(InMemorySpanExporter.create())).build()).build()) {
             global.when(GlobalOpenTelemetry::isSet).thenReturn(false);
 
             assertNull(tracer.spoutEmit(SPOUT_TASK, Utils.DEFAULT_STREAM_ID));
@@ -97,7 +100,8 @@ public class OpenTelemetryTupleTracerTest {
         OpenTelemetryTupleTracer tracer = preparedTracer();
         try (MockedStatic<GlobalOpenTelemetry> global = mockStatic(GlobalOpenTelemetry.class);
              OpenTelemetrySdk sdk = OpenTelemetrySdk.builder()
-                 .setTracerProvider(SdkTracerProvider.builder().setSampler(sampler).build()).build()) {
+                 .setTracerProvider(SdkTracerProvider.builder().addSpanProcessor(SimpleSpanProcessor.create(InMemorySpanExporter.create()))
+                 .setSampler(sampler).build()).build()) {
             global.when(GlobalOpenTelemetry::isSet).thenReturn(true);
             global.when(GlobalOpenTelemetry::get).thenReturn(sdk);
             return tracer.spoutEmit(SPOUT_TASK, Utils.DEFAULT_STREAM_ID);
